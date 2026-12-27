@@ -1,0 +1,183 @@
+-- ============================================================================
+-- PROJETO: TechStore - Sistema de Gestão de Produtos (PostgreSQL)
+-- ============================================================================
+
+-- Etapa 1: Criação da base de dados
+CREATE DATABASE techstore;
+
+-- (No psql, liga-te à base de dados com: \c techstore)
+
+-- Etapa 2: Criação da tabela de produtos
+CREATE TABLE produtos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    preco DECIMAL(10,2) NOT NULL CHECK (preco >= 0),
+    quantidade_estoque INTEGER NOT NULL DEFAULT 0 CHECK (quantidade_estoque >= 0),
+    fabricante VARCHAR(50),
+    data_cadastro DATE DEFAULT CURRENT_DATE
+);
+
+-- Etapa 3: Inserção dos dados iniciais
+INSERT INTO produtos (nome, categoria, preco, quantidade_estoque, fabricante) VALUES
+    ('Notebook Dell Inspiron', 'Notebook', 3500.00, 10, 'Dell'),
+    ('Mouse Gamer', 'Periférico', 120.00, 25, 'Logitech'),
+    ('Teclado Mecânico', 'Periférico', 250.00, 15, 'Redragon'),
+    ('Monitor 24 polegadas', 'Monitor', 950.00, 8, 'Samsung'),
+    ('SSD 480GB', 'Armazenamento', 280.00, 20, 'Kingston'),
+    ('Memória RAM 16GB', 'Componente', 350.00, 12, 'Corsair'),
+    ('Headset Gamer', 'Periférico', 180.00, 18, 'HyperX'),
+    ('Webcam Full HD', 'Acessório', 220.00, 5, 'Logitech');
+
+
+-- ============================================================================
+-- PARTE A - CREATE (INSERT)
+-- ============================================================================
+
+-- 1. Impressora Multifuncional
+INSERT INTO produtos (nome, categoria, preco, quantidade_estoque, fabricante)
+VALUES ('Impressora Multifuncional', 'Impressora', 850.00, 7, 'Epson');
+
+-- 2. Placa de Vídeo RTX 4060
+INSERT INTO produtos (nome, categoria, preco, quantidade_estoque, fabricante)
+VALUES ('Placa de Vídeo RTX 4060', 'Componente', 2100.00, 4, 'NVIDIA');
+
+-- 3. Cadeira Gamer
+INSERT INTO produtos (nome, categoria, preco, quantidade_estoque, fabricante)
+VALUES ('Cadeira Gamer', 'Acessório', 1200.00, 6, 'DT3');
+
+-- 4. Apenas nome, categoria e preço
+-- Nota: fabricante fica NULL; data_cadastro assume CURRENT_DATE;
+-- quantidade_estoque assume 0 se tiveres o DEFAULT acima (no enunciado original
+-- sem DEFAULT, quantidade_estoque seria obrigatória por causa do NOT NULL).
+INSERT INTO produtos (nome, categoria, preco)
+VALUES ('Cabo HDMI 2.0', 'Acessório', 45.00);
+
+
+-- ============================================================================
+-- PARTE B - READ (SELECT)
+-- ============================================================================
+
+-- 5. Todos os produtos
+SELECT * FROM produtos;
+
+-- 6. Apenas nome e preço
+SELECT nome, preco FROM produtos;
+
+-- 7. Preço superior a 300,00
+SELECT * FROM produtos WHERE preco > 300.00;
+
+-- 8. Menos de 10 unidades em estoque
+SELECT * FROM produtos WHERE quantidade_estoque < 10;
+
+-- 9. Categoria "Periférico"
+SELECT * FROM produtos WHERE categoria = 'Periférico';
+
+-- 10. Fabricante "Logitech"
+SELECT * FROM produtos WHERE fabricante = 'Logitech';
+
+-- 11. Ordenados pelo preço (menor para o maior)
+SELECT * FROM produtos ORDER BY preco ASC;
+
+-- 12. Cinco produtos com maior quantidade em estoque
+SELECT * FROM produtos ORDER BY quantidade_estoque DESC LIMIT 5;
+
+-- 13. Preço entre 100,00 e 500,00
+SELECT * FROM produtos WHERE preco BETWEEN 100.00 AND 500.00;
+
+-- 14. Nome contém "Gamer"
+SELECT * FROM produtos WHERE nome ILIKE '%Gamer%';
+
+
+-- ============================================================================
+-- PARTE C - UPDATE
+-- ============================================================================
+
+-- 15. Atualizar preço do "Mouse Gamer" para 150,00
+SELECT * FROM produtos WHERE nome = 'Mouse Gamer';
+UPDATE produtos SET preco = 150.00 WHERE nome = 'Mouse Gamer';
+
+-- 16. Atualizar estoque do "Notebook Dell Inspiron" para 15
+SELECT * FROM produtos WHERE nome = 'Notebook Dell Inspiron';
+UPDATE produtos SET quantidade_estoque = 15 WHERE nome = 'Notebook Dell Inspiron';
+
+-- 17. Aumentar em 10% o preço de "Periférico"
+SELECT * FROM produtos WHERE categoria = 'Periférico';
+UPDATE produtos SET preco = ROUND(preco * 1.10, 2) WHERE categoria = 'Periférico';
+
+-- 18. Atualizar fabricante de "SSD 480GB" para "Kingston Technology"
+SELECT * FROM produtos WHERE nome = 'SSD 480GB';
+UPDATE produtos SET fabricante = 'Kingston Technology' WHERE nome = 'SSD 480GB';
+
+-- 19. Acrescentar 5 unidades ao estoque de "Acessório"
+SELECT * FROM produtos WHERE categoria = 'Acessório';
+UPDATE produtos
+SET quantidade_estoque = quantidade_estoque + 5
+WHERE categoria = 'Acessório';
+
+-- 20. Alterar nome de "Webcam Full HD" para "Webcam Full HD Pro"
+SELECT * FROM produtos WHERE nome = 'Webcam Full HD';
+UPDATE produtos SET nome = 'Webcam Full HD Pro' WHERE nome = 'Webcam Full HD';
+
+
+-- ============================================================================
+-- PARTE D - DELETE
+-- ============================================================================
+
+-- 21. Excluir "Cadeira Gamer"
+SELECT * FROM produtos WHERE nome = 'Cadeira Gamer';
+DELETE FROM produtos WHERE nome = 'Cadeira Gamer';
+
+-- 22. Excluir produtos com estoque igual a zero
+SELECT * FROM produtos WHERE quantidade_estoque = 0;
+DELETE FROM produtos WHERE quantidade_estoque = 0;
+
+-- 23. Excluir produtos com preço inferior a 100,00
+SELECT * FROM produtos WHERE preco < 100.00;
+DELETE FROM produtos WHERE preco < 100.00;
+
+-- 24. Excluir produto com ID = 5
+SELECT * FROM produtos WHERE id = 5;
+DELETE FROM produtos WHERE id = 5;
+
+-- 25. Consulta prévia antes de excluir uma categoria (ex.: 'Impressora')
+SELECT * FROM produtos WHERE categoria = 'Impressora';
+-- DELETE FROM produtos WHERE categoria = 'Impressora';
+
+
+-- ============================================================================
+-- DESAFIO FINAL - SITUAÇÃO-PROBLEMA (CAMPANHA PROMOCIONAL)
+-- ============================================================================
+
+-- 1. Cadastrar três novos produtos
+INSERT INTO produtos (nome, categoria, preco, quantidade_estoque, fabricante) VALUES
+    ('SSD NVMe 1TB', 'Armazenamento', 520.00, 14, 'Kingston'),
+    ('Mousepad XL', 'Acessório', 110.00, 3, 'Logitech'),
+    ('Fonte 650W 80 Plus', 'Componente', 580.00, 2, 'Corsair');
+
+-- 2. Produtos com preço superior a 500,00
+SELECT * FROM produtos WHERE preco > 500.00;
+
+-- 3. Produtos com estoque inferior a 5 unidades
+SELECT * FROM produtos WHERE quantidade_estoque < 5;
+
+-- 4. Desconto de 15% em "Periférico" (com SELECT prévio)
+SELECT id, nome, categoria, preco FROM produtos WHERE categoria = 'Periférico';
+UPDATE produtos
+SET preco = ROUND(preco * 0.85, 2)
+WHERE categoria = 'Periférico';
+
+-- 5. Acrescentar 20 unidades ao estoque da "Logitech" (com SELECT prévio)
+SELECT id, nome, fabricante, quantidade_estoque FROM produtos WHERE fabricante = 'Logitech';
+UPDATE produtos
+SET quantidade_estoque = quantidade_estoque + 20
+WHERE fabricante = 'Logitech';
+
+-- 6. Excluir um produto descontinuado (com SELECT prévio)
+SELECT * FROM produtos WHERE nome = 'Fonte 650W 80 Plus';
+DELETE FROM produtos WHERE nome = 'Fonte 650W 80 Plus';
+
+-- 7. Relatório final
+SELECT nome, categoria, preco, quantidade_estoque
+FROM produtos
+ORDER BY nome ASC;
